@@ -1,15 +1,24 @@
 import express, { type Request, type Response } from 'express';
 import PessoaController from './controller/PessoasController.js';
+import UsuarioController from './controller/UsuarioController.js';
+import { Auth } from './middleware/Auth.js';
 
 const router = express.Router();
 
-router.get('/', (req: Request, res: Response) => { res.send('Hello World!') });
+// Rotas públicas: não exigem JWT.
+router.get('/', (_req: Request, res: Response) => res.send('Hello World!'));
+router.post('/api/login', Auth.validacaoUsuario);
+router.post('/api/usuarios', UsuarioController.cadastrar);
 
-router.get('/api/protegido', 
-        (req: Request, res: Response) => 
-            { res.send('Rota protegida, se você está vendo essa mensagem é porque está autenticado no sistema') }
-    );
+// Rotas privadas: o primeiro middleware verifica o JWT.
+router.get('/api/protegido', Auth.verifyToken, Auth.permitirRoles('user', 'admin'),
+    (_req: Request, res: Response) => res.send('Rota protegida: acesso autorizado'));
 
-router.get('/api/pessoas', PessoaController.todos);
+router.get('/api/pessoas', Auth.verifyToken,
+    Auth.permitirRoles('user', 'admin'), PessoaController.todos);
 
-export { router }
+// Somente admin pode listar contas de usuário.
+router.get('/api/usuarios', Auth.verifyToken,
+    Auth.permitirRoles('admin'), UsuarioController.todos);
+
+export { router };
