@@ -1,5 +1,5 @@
 import express, { type Request, type Response } from 'express';
-import PessoaController from './controller/PessoaController.js';
+import PessoaController from './controller/PessoasController.js';
 
 const router = express.Router();
 

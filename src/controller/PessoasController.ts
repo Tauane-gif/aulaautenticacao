@@ -6,6 +6,9 @@ class PessoaController {
     static async todos(req: Request, res: Response): Promise<Response> {
         try {
             const pessoas: Array<PessoaDTO> | null = await Pessoa.listarPessoas();
+            if (pessoas === null) {
+                return res.status(500).json({ mensagem: 'Erro ao consultar pessoas' });
+            }
             return res.status(200).json(pessoas);
         } catch (error) {
             console.error(`Erro no modelo. ${error}`);
